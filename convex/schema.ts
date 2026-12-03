@@ -32,6 +32,14 @@ export default defineSchema({
     color: labelColor,
   }).index("by_user_client", ["userId", "clientId"]),
   sites: defineTable({ userId: v.id("users"), ...siteFields }).index("by_user_client", ["userId", "clientId"]),
+  // A read-only link to one draft: anyone with the token reads its latest saved text.
+  shares: defineTable({
+    userId: v.id("users"),
+    draftClientId: v.string(),
+    token: v.string(),
+  })
+    .index("by_token", ["token"])
+    .index("by_user_draft", ["userId", "draftClientId"]),
   // Files a user uploaded (pasted images, avatars), so deleting the account can delete them.
   uploads: defineTable({ userId: v.id("users"), storageId: v.id("_storage") }).index("by_user", ["userId"]),
 });

@@ -1,5 +1,6 @@
 import { track } from "@databuddy/sdk";
-import { Hash, Lock, Mic, PenLine, Send, Trash2, X } from "lucide-react";
+import { useQuery } from "convex/react";
+import { Hash, Lock, Mic, PenLine, Send, Trash2, Users, X } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { Editor } from "@/components/editor";
 import { Preview } from "@/components/preview";
@@ -13,9 +14,11 @@ import { PLAIN, type Site, destinationsFor, editorFor } from "@/lib/platforms";
 import { authorName, usePrefs } from "@/lib/prefs";
 import { useDraft } from "@/lib/use-draft";
 import { cn } from "@/lib/utils";
+import { api } from "../../convex/_generated/api";
 import { LabelChip } from "./bits";
 import { DestinationsDialog } from "./destinations-dialog";
 import { LabelPicker } from "./label-picker";
+import { ShareDialog } from "./share-dialog";
 
 // The preview tab you last picked, kept while you move between drafts.
 let lastTab = PLAIN.id;
@@ -47,6 +50,8 @@ export function DraftPane({
   const preview = useDeferredValue(view);
   const [tab, setTab] = useState(lastTab);
   const [picking, setPicking] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const shareToken = useQuery(api.shares.forDraft, id.current ? { clientId: id.current } : "skip");
 
   const destinations = view.destinations ?? prefs.destinations;
   const platforms = destinationsFor(destinations, sites);
@@ -95,6 +100,23 @@ export function DraftPane({
           <Button variant="outline" className={cn("border", VOICE.soft)} onClick={dictate}>
             <Mic /> Dictate
           </Button>
+          {id.current && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                flush(); // so the link opens on the latest text
+                setSharing(true);
+              }}
+            >
+              <Users /> Share
+              {shareToken && (
+                <>
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-green-600" />
+                  <span className="sr-only">(shared)</span>
+                </>
+              )}
+            </Button>
+          )}
           {idea ? (
             <Button onClick={startDrafting}>
               <PenLine /> Start drafting
@@ -221,6 +243,9 @@ export function DraftPane({
         </section>
       </div>
 
+      {id.current && (
+        <ShareDialog open={sharing} onOpenChange={setSharing} clientId={id.current} token={shareToken} />
+      )}
       <DestinationsDialog
         open={picking}
         onOpenChange={setPicking}

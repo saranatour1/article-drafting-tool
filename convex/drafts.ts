@@ -2,6 +2,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import type { MutationCtx } from "./_generated/server";
 import { mutation, query } from "./_generated/server";
+import { deleteShare } from "./shares";
 
 const stage = v.union(v.literal("idea"), v.literal("draft"));
 
@@ -100,8 +101,9 @@ export const remove = mutation({
   args: { clientId: v.string(), idempotencyKey: v.string() },
   returns: v.null(),
   handler: async (ctx, { clientId }) => {
-    const { existing } = await findOwn(ctx, clientId);
+    const { userId, existing } = await findOwn(ctx, clientId);
     if (existing !== null) await ctx.db.delete("drafts", existing._id);
+    await deleteShare(ctx, userId, clientId); // its link stops working too
     return null;
   },
 });

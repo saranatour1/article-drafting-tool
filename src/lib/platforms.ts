@@ -235,11 +235,25 @@ export function destinationsFor(ids: string[], sites: Site[]) {
   return [PLAIN, ...ids.flatMap((id) => all.filter((p) => p.id === id && p.id !== PLAIN.id))];
 }
 
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * Web, mail and same-site addresses only. A shared draft is read on this site,
+ * so a javascript: link (or one spelled with entities, like java&#115;cript:)
+ * would run here. Without a colon or & no scheme can be spelled at all.
+ */
+const safeUrl = (href: string) => /^(https?:\/\/|mailto:|[#/?])/i.test(href) || /^[^:&\s]+$/.test(href);
+
 // Escape raw HTML in the markdown: it may have been pasted in from the web.
 const marked = new Marked({
   gfm: true,
   renderer: {
-    html: ({ text }) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
+    html: ({ text }) => escapeHtml(text),
+    // false: render as usual. Otherwise keep the words and drop the address.
+    link(token) {
+      return safeUrl(token.href) ? false : this.parser.parseInline(token.tokens);
+    },
+    image: ({ href, text }) => (safeUrl(href) ? false : escapeHtml(text)),
   },
 });
 

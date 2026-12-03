@@ -8,6 +8,7 @@ import { useRef } from "react";
 import { convex } from "@/lib/convex";
 import { type Platform, editorFor } from "@/lib/platforms";
 import { api } from "../../convex/_generated/api";
+import { MarkdownCodeBlock } from "./code-block";
 import { EditorToolbar } from "./editor-toolbar";
 import { SlashCommand } from "./slash-command";
 
@@ -67,7 +68,8 @@ export function Editor({
     immediatelyRender: false, // ProseMirror needs the DOM; mount after hydration
     extensions: [
       // Markdown has no underline, so leave it out rather than lose it on copy.
-      StarterKit.configure({ underline: false }),
+      StarterKit.configure({ underline: false, codeBlock: false }),
+      MarkdownCodeBlock,
       Image,
       Markdown,
       Placeholder.configure({ placeholder: "Start writing, or type / for blocks…" }),

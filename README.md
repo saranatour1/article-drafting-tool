@@ -37,7 +37,8 @@ The Convex backend is a local, account-less deployment (`.env.local`). To move i
 
 - **SSR:** `src/routes/index.tsx` loads the session and drafts on the server (`src/lib/auth.server.ts`) from httpOnly auth cookies, so the first HTML already has your drafts and previews.
 - **Local-first:** `src/lib/drafts.ts`. Drafts live in a TanStack DB collection mirrored from `convex/drafts.ts`. Edits apply locally right away, then go through a durable IndexedDB outbox that replays to Convex after a reload or reconnect.
-- **Editor:** `src/components/editor.tsx` (TipTap + markdown); type `/` for blocks (`slash-command.tsx`).
+- **Editor:** `src/components/editor.tsx` (TipTap + markdown); type `/` for blocks (`slash-command.tsx`). Code blocks (`code-block.ts`) close on a typed ```` ``` ````, take pasted Markdown fences, and always save with a fence longer than any backticks inside them.
+- **Sharing:** Share in a draft's header makes a secret read-only link, `/s/<token>` (`src/routes/s.$token.tsx`, `convex/shares.ts`). Anyone with it reads the latest saved text, live, without an account; labels stay private. Stopping or deleting the draft kills the link.
 - **Platforms:** `src/lib/platforms.ts`. To add one, add an entry there and a `.preview-<id>` block in `src/styles.css`. "Copy markdown" puts markdown (for dev.to) and HTML (for Medium and X, which read rich text on paste) on the clipboard together.
 - **Link cards:** a bare link on its own line shows in the previews as the card X, Medium and Substack would embed. `src/routes/unfurl.ts` fetches the page's Open Graph tags (signed-in only) and `src/lib/link-preview.ts` reads them; copies keep the plain link so each site builds its own embed.
 

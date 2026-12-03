@@ -90,3 +90,15 @@ test("destinations: plain page first, unknown ids dropped", () => {
   const ids = destinationsFor(["medium", "gone", "plain", "devto"], []).map((p) => p.id);
   assert.deepEqual(ids, ["plain", "medium", "devto"]);
 });
+
+test("links and images keep only web, mail and same-site addresses", () => {
+  const md =
+    "[ok](https://a.dev) [mail](mailto:a@b.c) [top](#intro) [page](/s/x) " +
+    "[js](javascript:alert(1)) [ent](java&#115;cript:x) [named](javascript&colon;y) <javascript:alert(2)> " +
+    "![pic](https://a.dev/p.png) ![bad](javascript:z)";
+  const { html } = renderForPlatform(PLATFORMS[0], "T", md);
+  for (const href of ["https://a.dev", "mailto:a@b.c", "#intro", "/s/x", "https://a.dev/p.png"]) assert.ok(html.includes(`"${href}"`), href);
+  assert.ok(!/javascript|java&#115;cript/i.test(html.replace(/>[^<]*</g, "><")), html); // not in any attribute
+  assert.match(html, /\bjs\b/); // the words stay
+  assert.match(html, /\bbad\b/);
+});
