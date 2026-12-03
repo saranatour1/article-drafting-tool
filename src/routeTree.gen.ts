@@ -14,6 +14,7 @@ import { Route as LinkGithubRouteImport } from './routes/link-github'
 import { Route as TranscribeRouteImport } from './routes/transcribe'
 import { Route as UnfurlRouteImport } from './routes/unfurl'
 import { Route as AuthActionRouteImport } from './routes/auth.$action'
+import { Route as STokenRouteImport } from './routes/s.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const AuthActionRoute = AuthActionRouteImport.update({
   path: '/auth/$action',
   getParentRoute: () => rootRouteImport,
 } as any)
+const STokenRoute = STokenRouteImport.update({
+  id: '/s/$token',
+  path: '/s/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/transcribe': typeof TranscribeRoute
   '/unfurl': typeof UnfurlRoute
   '/auth/$action': typeof AuthActionRoute
+  '/s/$token': typeof STokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/transcribe': typeof TranscribeRoute
   '/unfurl': typeof UnfurlRoute
   '/auth/$action': typeof AuthActionRoute
+  '/s/$token': typeof STokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,12 +70,25 @@ export interface FileRoutesById {
   '/transcribe': typeof TranscribeRoute
   '/unfurl': typeof UnfurlRoute
   '/auth/$action': typeof AuthActionRoute
+  '/s/$token': typeof STokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/link-github' | '/transcribe' | '/unfurl' | '/auth/$action'
+  fullPaths:
+    | '/'
+    | '/link-github'
+    | '/transcribe'
+    | '/unfurl'
+    | '/auth/$action'
+    | '/s/$token'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/link-github' | '/transcribe' | '/unfurl' | '/auth/$action'
+  to:
+    | '/'
+    | '/link-github'
+    | '/transcribe'
+    | '/unfurl'
+    | '/auth/$action'
+    | '/s/$token'
   id:
     | '__root__'
     | '/'
@@ -75,6 +96,7 @@ export interface FileRouteTypes {
     | '/transcribe'
     | '/unfurl'
     | '/auth/$action'
+    | '/s/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -83,6 +105,7 @@ export interface RootRouteChildren {
   TranscribeRoute: typeof TranscribeRoute
   UnfurlRoute: typeof UnfurlRoute
   AuthActionRoute: typeof AuthActionRoute
+  STokenRoute: typeof STokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -122,6 +145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthActionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/s/$token': {
+      id: '/s/$token'
+      path: '/s/$token'
+      fullPath: '/s/$token'
+      preLoaderRoute: typeof STokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -131,6 +161,7 @@ const rootRouteChildren: RootRouteChildren = {
   TranscribeRoute: TranscribeRoute,
   UnfurlRoute: UnfurlRoute,
   AuthActionRoute: AuthActionRoute,
+  STokenRoute: STokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

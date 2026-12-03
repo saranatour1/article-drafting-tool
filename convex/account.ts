@@ -47,7 +47,9 @@ export const purge = internalMutation({
     const labels = await ctx.db.query("labels").withIndex("by_user_client", (q) => q.eq("userId", userId)).take(BATCH.rest);
     const sites = await ctx.db.query("sites").withIndex("by_user_client", (q) => q.eq("userId", userId)).take(BATCH.rest);
     const uploads = await ctx.db.query("uploads").withIndex("by_user", (q) => q.eq("userId", userId)).take(BATCH.rest);
+    const shares = await ctx.db.query("shares").withIndex("by_user_draft", (q) => q.eq("userId", userId)).take(BATCH.rest);
     for (const d of drafts) await ctx.db.delete("drafts", d._id);
+    for (const s of shares) await ctx.db.delete("shares", s._id);
     for (const l of labels) await ctx.db.delete("labels", l._id);
     for (const s of sites) await ctx.db.delete("sites", s._id);
     for (const u of uploads) {
@@ -58,7 +60,8 @@ export const purge = internalMutation({
       drafts.length === BATCH.drafts ||
       labels.length === BATCH.rest ||
       sites.length === BATCH.rest ||
-      uploads.length === BATCH.rest;
+      uploads.length === BATCH.rest ||
+      shares.length === BATCH.rest;
     if (more) await ctx.scheduler.runAfter(0, internal.account.purge, { userId });
     return null;
   },

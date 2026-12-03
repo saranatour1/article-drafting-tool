@@ -14,6 +14,7 @@ import type * as drafts from "../drafts.js";
 import type * as githubLink from "../githubLink.js";
 import type * as images from "../images.js";
 import type * as labels from "../labels.js";
+import type * as shares from "../shares.js";
 import type * as sites from "../sites.js";
 import type * as ticket from "../ticket.js";
 import type * as users from "../users.js";
@@ -32,6 +33,7 @@ declare const fullApi: ApiFromModules<{
   githubLink: typeof githubLink;
   images: typeof images;
   labels: typeof labels;
+  shares: typeof shares;
   sites: typeof sites;
   ticket: typeof ticket;
   users: typeof users;

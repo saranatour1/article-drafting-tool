@@ -1,13 +1,23 @@
 // Rough plain text from markdown, for card excerpts and word counts; not for output.
 export function plainText(markdown: string) {
   return markdown
-    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/(`{3,})[\s\S]*?\1/g, " ") // a fence closes on one as long as itself
     .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
     .replace(/[*_~`]/g, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/**
+ * The backtick fence for a code block: longer than any run of backticks inside
+ * it, so a ``` in the code (a Markdown sample, or a closing fence typed into the
+ * block) can't end the block early and turn the rest of the draft into code.
+ */
+export function codeFence(code: string) {
+  const longest = Math.max(0, ...[...code.matchAll(/`+/g)].map(([run]) => run.length));
+  return "`".repeat(Math.max(3, longest + 1));
 }
 
 export const wordCount = (markdown: string) => plainText(markdown).split(" ").filter(Boolean).length;
